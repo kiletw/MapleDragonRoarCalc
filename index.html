@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <title>楓之谷龍咆嘯傷害計算機</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      background: linear-gradient(120deg, #e0eafc 0%, #cfdef3 100%);
+      min-height: 100vh;
+    }
+    .card {
+      max-width: 500px;
+      margin: 48px auto;
+      border-radius: 18px;
+      box-shadow: 0 4px 24px #b0c4de80;
+    }
+    h2 {
+      text-align: center;
+      color: #3a5fa0;
+      margin-bottom: 24px;
+      letter-spacing: 2px;
+    }
+    .result, #killResult {
+      margin-top: 20px;
+      padding: 16px;
+      background: #e9f5ff;
+      border-radius: 10px;
+      font-size: 17px;
+      color: #1a2a3a;
+      box-shadow: 0 2px 8px #b0c4de40;
+    }
+    #killResult {
+      background: #fffbe9;
+      color: #7a4e00;
+      border: 1px solid #ffe4a0;
+      margin-top: 10px;
+    }
+    @media (max-width: 600px) {
+      .card { max-width: 100vw; margin: 0; border-radius: 0; box-shadow: none; }
+      h2 { font-size: 1.5em; margin-bottom: 16px; }
+      .result, #killResult { font-size: 1.1em; padding: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="card p-4">
+    <h2>楓之谷龍咆嘯傷害計算機</h2>
+    <form>
+      <div class="row g-3 mb-2">
+        <div class="col-12 col-md-6">
+          <label class="form-label">怪物搜尋</label>
+          <input type="text" class="form-control" id="mobSearch" placeholder="輸入怪物名稱快速搜尋">
+        </div>
+        <div class="col-12 col-md-6">
+          <label class="form-label">怪物名稱</label>
+          <select class="form-select" id="mobSelect"></select>
+        </div>
+      </div>
+      <div class="row g-3 mb-2">
+        <div class="col-12 col-md-6">
+          <label class="form-label">怪物防禦</label>
+          <input type="number" class="form-control" id="monsterDef" value="0">
+        </div>
+        <div class="col-12 col-md-6">
+          <label class="form-label">怪物血量</label>
+          <input type="number" class="form-control" id="monsterHp" value="0">
+        </div>
+      </div>
+      <div class="row g-3 mb-2">
+        <div class="col-12 col-md-6">
+          <label class="form-label">力量</label>
+          <input type="number" class="form-control" id="str" value="0">
+        </div>
+        <div class="col-12 col-md-6">
+          <label class="form-label">敏捷</label>
+          <input type="number" class="form-control" id="agi" value="0">
+        </div>
+      </div>
+      <div class="row g-3 mb-2">
+        <div class="col-12 col-md-6">
+          <label class="form-label">武器AD</label>
+          <input type="number" class="form-control" id="weaponAD" value="0">
+        </div>
+        <div class="col-12 col-md-6">
+          <label class="form-label">裝備AD</label>
+          <input type="number" class="form-control" id="equipAD" value="0">
+        </div>
+      </div>
+      <div class="row g-3 mb-2">
+        <div class="col-12">
+          <label class="form-label">雪/龍魂AD</label>
+          <input type="number" class="form-control" id="soulAD" value="0">
+        </div>
+      </div>
+    </form>
+    <div class="result" id="result"></div>
+    <div class="result" id="killResult"></div>
+    <div class="mt-4 p-3 bg-light rounded" style="font-size:15px;">
+      <div><b>怪物資料來源：</b>
+        <a href="https://a2983456456.github.io/artale-drop/" target="_blank" rel="noopener">Artale楓之谷掉落物查詢工具</a>
+      </div>
+      <div class="mt-2"><b>計算公式：</b></div>
+      <ul class="mb-0">
+        <li>槍面板大傷：(力量×5.1 + 敏捷) × (武器AD + 裝備AD + 雪/龍魂AD) ÷ 100</li>
+        <li>槍面板小傷：(力量×3.6×0.6×0.9 + 敏捷) × (武器AD + 裝備AD + 雪/龍魂AD) ÷ 100</li>
+        <li>矛面板大傷：(力量×5.2 + 敏捷) × (武器AD + 裝備AD + 雪/龍魂AD) ÷ 100</li>
+        <li>矛面板小傷：(力量×3.5×0.6×0.9 + 敏捷) × (武器AD + 裝備AD + 雪/龍魂AD) ÷ 100</li>
+        <li>滿等龍吼大傷：((力量×4 + 敏捷) × (武器AD + 裝備AD + 雪/龍魂AD) ÷ 100 - 怪物防禦×0.55) × 2.4</li>
+        <li>滿等龍吼小傷：((力量×4×0.6×0.9 + 敏捷) × (武器AD + 裝備AD + 雪/龍魂AD) ÷ 100 - 怪物防禦×0.55) × 2.4</li>
+  <li>龍吼一下死機率：龍吼小傷 ≥ 怪物血量 時為 100%，否則為 0%</li>
+        <li>龍吼兩下死機率：((龍吼大傷 - 怪物血量/2 + 1) ÷ (龍吼大傷 - 龍吼小傷 + 1)) × 100%，範圍限制 0~100%</li>
+        <li>龍吼三下死機率：((龍吼大傷 - 怪物血量/3 + 1) ÷ (龍吼大傷 - 龍吼小傷 + 1)) × 100%，範圍限制 0~100%</li>
+      </ul>
+    </div>
+  </div>
+  <script>
+    async function calc() {
+      const B8 = parseFloat(document.getElementById('str').value) || 0;
+      const B9 = parseFloat(document.getElementById('agi').value) || 0;
+      const B10 = parseFloat(document.getElementById('weaponAD').value) || 0;
+      const B11 = parseFloat(document.getElementById('equipAD').value) || 0;
+      const B12 = parseFloat(document.getElementById('soulAD').value) || 0;
+      const D8 = parseFloat(document.getElementById('monsterDef').value) || 0;
+      const mobHp = parseFloat(document.getElementById('monsterHp').value) || 0;
+      const totalAD = B10 + B11 + B12;
+
+      // 槍面板大傷
+      const gunMax = (B8 * 5.1 + B9) * totalAD / 100;
+      // 槍面板小傷
+      const gunMin = (B8 * 3.6 * 0.6 * 0.9 + B9) * totalAD / 100;
+      // 矛面板大傷
+      const spearMax = (B8 * 5.2 + B9) * totalAD / 100;
+      // 矛面板小傷
+      const spearMin = (B8 * 3.5 * 0.6 * 0.9 + B9) * totalAD / 100;
+      // 滿等龍吼大傷
+      const dragonMax = ((B8 * 4 + B9) * totalAD / 100 - D8 * 0.55) * 2.4;
+      // 滿等龍吼小傷
+      const dragonMin = ((B8 * 4 * 0.6 * 0.9 + B9) * totalAD / 100 - D8 * 0.55) * 2.4;
+
+      document.getElementById('result').innerHTML = `
+        <b>槍面板大傷：</b> ${gunMax.toFixed(2)}<br>
+        <b>槍面板小傷：</b> ${gunMin.toFixed(2)}<br>
+        <b>矛面板大傷：</b> ${spearMax.toFixed(2)}<br>
+        <b>矛面板小傷：</b> ${spearMin.toFixed(2)}<br>
+        <b>滿等龍吼大傷：</b> ${dragonMax.toFixed(2)}<br>
+        <b>滿等龍吼小傷：</b> ${dragonMin.toFixed(2)}
+      `;
+
+      // 龍吼一下死、兩下死、三下死機率
+      let killHtml = '';
+      if (mobHp > 0) {
+        // D11: 龍吼大傷, D12: 龍吼小傷
+        const D11 = Math.floor(dragonMax);
+        const D12 = Math.floor(dragonMin);
+         // 一下死: 龍吼小傷 >= 血量
+         const oneKill = D12 >= mobHp ? 100 : 0;
+        let twoKill = ((D11 - Math.floor(mobHp/2) + 1) / (D11 - D12 + 1)) * 100;
+        let threeKill = ((D11 - Math.floor(mobHp/3) + 1) / (D11 - D12 + 1)) * 100;
+        twoKill = Math.max(0, Math.min(100, twoKill));
+        threeKill = Math.max(0, Math.min(100, threeKill));
+        killHtml = `<b>龍吼一下死機率：</b> ${oneKill.toFixed(2)}%<br>
+          <b>龍吼兩下死機率：</b> ${twoKill.toFixed(2)}%<br>
+          <b>龍吼三下死機率：</b> ${threeKill.toFixed(2)}%`;
+      }
+      document.getElementById('killResult').innerHTML = killHtml;
+    }
+
+    // 綁定所有 input 欄位的 input 事件
+    window.onload = async function() {
+      // 讀取 mob.json
+      let mobs = [];
+      try {
+        const res = await fetch('mob.json');
+        const data = await res.json();
+        if (Array.isArray(data)) {
+          mobs = data;
+        } else if (typeof data === 'object' && data !== null) {
+          // 若是物件格式（如原始範例），轉換成陣列
+          mobs = Object.keys(data).map(key => {
+            const arr = data[key];
+            return {
+              name: key,
+              hp: arr[1],
+              def: arr[4]
+            };
+          });
+        }
+      } catch(e) {}
+      const mobSelect = document.getElementById('mobSelect');
+      if (Array.isArray(mobs)) {
+        mobs.forEach(mob => {
+          const opt = document.createElement('option');
+          opt.value = mob.name;
+          opt.textContent = mob.name;
+          mobSelect.appendChild(opt);
+        });
+      }
+      mobSelect.addEventListener('change', function() {
+        const mob = mobs.find(m => m.name === mobSelect.value);
+        if (mob) {
+          document.getElementById('monsterDef').value = mob.def;
+          document.getElementById('monsterHp').value = mob.hp;
+        }
+        calc();
+      });
+
+      // 怪物搜尋功能
+      document.getElementById('mobSearch').addEventListener('input', function() {
+        const keyword = this.value.trim();
+        mobSelect.innerHTML = '';
+        mobs.filter(mob => mob.name.includes(keyword)).forEach(mob => {
+          const opt = document.createElement('option');
+          opt.value = mob.name;
+          opt.textContent = mob.name;
+          mobSelect.appendChild(opt);
+        });
+        // 自動選第一個
+        if (mobSelect.options.length > 0) {
+          mobSelect.value = mobSelect.options[0].value;
+          const mob = mobs.find(m => m.name === mobSelect.value);
+          if (mob) {
+            document.getElementById('monsterDef').value = mob.def;
+            document.getElementById('monsterHp').value = mob.hp;
+          }
+        }
+        calc();
+      });
+      const ids = ['str','agi','weaponAD','equipAD','soulAD','monsterDef','monsterHp'];
+      ids.forEach(id => {
+        document.getElementById(id).addEventListener('input', calc);
+      });
+      if (mobs.length > 0) {
+        mobSelect.value = mobs[0].name;
+        document.getElementById('monsterDef').value = mobs[0].def;
+        document.getElementById('monsterHp').value = mobs[0].hp;
+      }
+      calc(); // 頁面載入時先算一次
+    }
+  </script>
+</body>
+</html>
